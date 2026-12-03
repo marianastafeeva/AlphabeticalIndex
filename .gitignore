@@ -3,4 +3,3 @@ build-asan/
 *.o
 *.exe
 .vscode/
-results/
