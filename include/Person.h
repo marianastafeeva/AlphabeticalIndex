@@ -11,6 +11,8 @@ private:
     int birthYear_;
 
 public:
+    Person() : firstName_(""), lastName_(""), birthYear_(0) {}
+
     Person(const std::string& firstName, const std::string& lastName, int birthYear)
         : firstName_(firstName), lastName_(lastName), birthYear_(birthYear) {}
 

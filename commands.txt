@@ -1,0 +1,31 @@
+сборка
+cd ~/projects/AlphabeticalIndex/build
+cmake --build .
+
+тесты
+cd ~/projects/AlphabeticalIndex/build
+./lab2_tests
+
+меню
+cd ~/projects/AlphabeticalIndex/build
+./lab2
+
+гуи
+cd ~/projects/AlphabeticalIndex/build
+./lab2_gui
+
+бенчмарки
+cd ~/projects/AlphabeticalIndex/build
+./lab2_bench
+
+график
+cd ~/projects/AlphabeticalIndex
+python3 scripts/plot.py
+
+пересобираем с нуля
+cd ~/projects/AlphabeticalIndex
+rm -rf build
+mkdir build
+cd build
+cmake .. -DCMAKE_CXX_COMPILER=g++
+cmake --build .

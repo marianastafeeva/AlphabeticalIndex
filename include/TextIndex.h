@@ -1,17 +1,17 @@
 #pragma once
 
-#include "IDictionary.h"
-#include "ISet.h"
+#include "BSTDictionary.h"
+#include "DynamicArray.h"
+#include "BSTSet.h"
 #include <string>
-#include <vector>
 #include <sstream>
 
 namespace lab {
 
 class TextIndex {
 private:
-    static std::vector<std::string> SplitIntoWords(const std::string& text) {
-        std::vector<std::string> words;
+    static DynamicArray<std::string> SplitIntoWords(const std::string& text) {
+        DynamicArray<std::string> words;
         std::stringstream ss(text);
         std::string word;
         while (ss >> word) {
@@ -31,14 +31,16 @@ private:
     }
 
 public:
-    static IDictionary<std::string, int> BuildIndex(const std::string& text, int pageSize) {
-        IDictionary<std::string, int> index;
-        std::vector<std::string> words = SplitIntoWords(text);
-        
+    static BSTDictionary<std::string, DynamicArray<int>> BuildIndex(const std::string& text, int pageSize) {
+        BSTDictionary<std::string, DynamicArray<int>> index;
+        DynamicArray<std::string> words = SplitIntoWords(text);
+
         int currentPage = 1;
         int currentLength = 0;
 
-        for (const auto& word : words) {
+        for (std::size_t i = 0; i < words.size(); ++i) {
+            const std::string& word = words[i];
+
             int wordLength = word.length();
             int neededLength = (currentLength == 0) ? wordLength : (wordLength + 1);
             int limit = GetPageLimit(currentPage, pageSize);
@@ -50,12 +52,30 @@ public:
                 currentLength += neededLength;
             }
 
-            if (!index.ContainsKey(word)) {
-                index.Add(word, currentPage);
+            DynamicArray<int> pages;
+            if (index.ContainsKey(word)) {
+                pages = index.Get(word);
+            }
+
+            if (pages.empty() || pages[pages.size() - 1] != currentPage) {
+                pages.push_back(currentPage);
+                index.Remove(word);
+                index.Add(word, pages);
             }
         }
 
         return index;
+    }
+
+    static BSTSet<std::string> GetUniqueWords(const std::string& text) {
+        BSTSet<std::string> uniqueWords;
+        DynamicArray<std::string> words = SplitIntoWords(text);
+
+        for (std::size_t i = 0; i < words.size(); ++i) {
+            uniqueWords.Add(words[i]);
+        }
+
+        return uniqueWords;
     }
 };
 

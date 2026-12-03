@@ -1,25 +1,25 @@
 #pragma once
 
+#include "BSTDictionary.h"
 #include "Person.h"
-#include "IDictionary.h"
-#include <vector>
-#include <string>
+#include "DynamicArray.h"
 
 namespace lab {
 
 class IndexBuilder {
 public:
-    static IDictionary<std::string, std::vector<Person*>> BuildLastNameIndex(std::vector<Person>& people) {
-        IDictionary<std::string, std::vector<Person*>> index;
+    static BSTDictionary<std::string, DynamicArray<Person*>> BuildLastNameIndex(DynamicArray<Person>& people) {
+        BSTDictionary<std::string, DynamicArray<Person*>> index;
 
-        for (auto& person : people) {
+        for (std::size_t i = 0; i < people.size(); ++i) {
+            const Person& person = people[i];
             std::string key = person.GetLastName();
-            std::vector<Person*> list;
             
+            DynamicArray<Person*> list;
             if (index.ContainsKey(key)) {
                 list = index.Get(key);
             }
-            list.push_back(&person);
+            list.push_back(&people[i]);
             
             index.Remove(key);
             index.Add(key, list);

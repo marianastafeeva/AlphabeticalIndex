@@ -5,7 +5,7 @@
 #include <chrono>
 #include <random>
 
-#include "IDictionary.h"
+#include "BSTDictionary.h"
 #include "SortedArrayDictionary.h"
 
 using namespace std::chrono;
@@ -25,7 +25,7 @@ void runBench(int N, std::ofstream& csv) {
     double arr_insert_us = 0, arr_search_us = 0;
 
     {
-        lab::IDictionary<std::string, int> dict;
+        lab::BSTDictionary<std::string, int> dict;
         auto start = high_resolution_clock::now();
         for (int i = 0; i < N; ++i) {
             dict.Add(data[i], i);

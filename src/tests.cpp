@@ -1,14 +1,16 @@
 #include <gtest/gtest.h>
 #include "BST.h"
-#include "ISet.h"
-#include "IDictionary.h"
+#include "BSTSet.h"
+#include "BSTDictionary.h"
 #include "TextIndex.h"
 #include "Person.h"
 #include "IndexBuilder.h"
 #include "SortedArrayDictionary.h"
+#include "DynamicArray.h"
+#include <string>
 
 TEST(ISet, AddAndContains) {
-    lab::ISet<int> set;
+    lab::BSTSet<int> set;
     set.Add(10);
     set.Add(20);
     set.Add(10);
@@ -20,7 +22,7 @@ TEST(ISet, AddAndContains) {
 }
 
 TEST(ISet, Remove) {
-    lab::ISet<int> set;
+    lab::BSTSet<int> set;
     set.Add(1);
     set.Add(2);
     
@@ -32,7 +34,7 @@ TEST(ISet, Remove) {
 }
 
 TEST(IDictionary, AddAndGet) {
-    lab::IDictionary<std::string, int> dict;
+    lab::BSTDictionary<std::string, int> dict;
     dict.Add("apple", 1);
     dict.Add("banana", 2);
 
@@ -43,12 +45,12 @@ TEST(IDictionary, AddAndGet) {
 }
 
 TEST(IDictionary, GetThrowsOnMissing) {
-    lab::IDictionary<std::string, int> dict;
+    lab::BSTDictionary<std::string, int> dict;
     EXPECT_THROW(dict.Get("nonexistent"), std::out_of_range);
 }
 
 TEST(IDictionary, AddDuplicateKey) {
-    lab::IDictionary<std::string, int> dict;
+    lab::BSTDictionary<std::string, int> dict;
     dict.Add("key", 1);
     dict.Add("key", 2);
     
@@ -60,10 +62,23 @@ TEST(TextIndex, PageLogic) {
     std::string text = "1 22 333 4444 55555 6 77 888 9999 00000";
     auto index = lab::TextIndex::BuildIndex(text, 20);
     
-    EXPECT_EQ(index.Get("1"), 1);
-    EXPECT_EQ(index.Get("22"), 1);
-    EXPECT_EQ(index.Get("333"), 1);
-    EXPECT_EQ(index.Get("4444"), 2);
+    auto pages1 = index.Get("1");
+    EXPECT_EQ(pages1.size(), 1);
+    EXPECT_EQ(pages1[0], 1);
+    
+    auto pages4444 = index.Get("4444");
+    EXPECT_EQ(pages4444.size(), 1);
+    EXPECT_EQ(pages4444[0], 2);
+}
+
+TEST(TextIndex, MultiplePages) {
+    std::string text = "apple banana apple";
+    auto index = lab::TextIndex::BuildIndex(text, 10);
+    
+    auto pages = index.Get("apple");
+    EXPECT_EQ(pages.size(), 2);
+    EXPECT_EQ(pages[0], 1);
+    EXPECT_EQ(pages[1], 3);
 }
 
 TEST(TextIndex, TenthPageLimit) {
@@ -74,13 +89,21 @@ TEST(TextIndex, TenthPageLimit) {
     
     auto index = lab::TextIndex::BuildIndex(text, 4);
     
-    EXPECT_EQ(index.Get("a"), 1);
-    EXPECT_EQ(index.Get("b"), 2); 
-    EXPECT_EQ(index.Get("c"), 2);
-    EXPECT_EQ(index.Get("d"), 3);
+    auto pagesA = index.Get("a");
+    EXPECT_EQ(pagesA[0], 1);
     
-    EXPECT_GE(index.Get("s"), 10); 
-    EXPECT_LE(index.Get("s"), 11);
+    auto pagesB = index.Get("b");
+    EXPECT_EQ(pagesB[0], 2); 
+    
+    auto pagesC = index.Get("c");
+    EXPECT_EQ(pagesC[0], 2);
+    
+    auto pagesD = index.Get("d");
+    EXPECT_EQ(pagesD[0], 3);
+    
+    auto pagesS = index.Get("s");
+    EXPECT_GE(pagesS[0], 10); 
+    EXPECT_LE(pagesS[0], 11);
 }
 
 TEST(TextIndex, EmptyText) {
@@ -89,11 +112,11 @@ TEST(TextIndex, EmptyText) {
 }
 
 TEST(IndexBuilder, BuildIndex) {
-    std::vector<lab::Person> people;
-    people.emplace_back("Ivan", "Ivanov", 1990);
-    people.emplace_back("Petr", "Ivanov", 1985);
-    people.emplace_back("Anna", "Sidorova", 1995);
-    people.emplace_back("Oleg", "Petrov", 2000);
+    lab::DynamicArray<lab::Person> people;
+    people.push_back(lab::Person("Ivan", "Ivanov", 1990));
+    people.push_back(lab::Person("Petr", "Ivanov", 1985));
+    people.push_back(lab::Person("Anna", "Sidorova", 1995));
+    people.push_back(lab::Person("Oleg", "Petrov", 2000));
 
     auto index = lab::IndexBuilder::BuildLastNameIndex(people);
 
